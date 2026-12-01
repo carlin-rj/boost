@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Laravel\Boost\Services;
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Vite;
 use Illuminate\View\ComponentAttributeBag;
 
 class BrowserLogger
@@ -20,8 +19,11 @@ class BrowserLogger
             'id' => 'browser-logger-active',
         ]);
 
-        if ($nonce = Vite::cspNonce()) {
-            $attributes = $attributes->merge(['nonce' => $nonce]);
+        if (class_exists(\Illuminate\Support\Facades\Vite::class)) {
+            $viteRoot = \Illuminate\Support\Facades\Vite::getFacadeRoot();
+            if ($viteRoot !== null && method_exists($viteRoot, 'cspNonce') && ($nonce = $viteRoot->cspNonce())) {
+                $attributes = $attributes->merge(['nonce' => $nonce]);
+            }
         }
 
         return <<<HTML

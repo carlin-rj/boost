@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Laravel\Boost\Mcp\Prompts\Concerns;
 
-use Illuminate\Support\Facades\Blade;
 use Laravel\Boost\Install\GuidelineAssist;
+use Laravel\Boost\Support\BladeRenderer;
 
 trait RendersBladeGuidelines
 {
@@ -29,7 +29,7 @@ trait RendersBladeGuidelines
         ];
 
         $content = str_replace(array_keys($placeholders), array_values($placeholders), $content);
-        $rendered = Blade::render($content, [
+        $rendered = BladeRenderer::render($content, [
             'assist' => $this->getGuidelineAssist(),
         ]);
 

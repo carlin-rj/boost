@@ -304,13 +304,15 @@ class GuidelineComposer
 
         $this->storedSnippets = []; // Clear for next use
 
-        $description = Str::of($rendered)
+        $description = (string) Str::of($rendered)
             ->after('# ')
             ->before("\n")
             ->trim()
-            ->limit(50)
-            ->whenEmpty(fn () => Str::of('No description provided'))
-            ->value();
+            ->limit(50);
+
+        if ($description === '') {
+            $description = 'No description provided';
+        }
 
         return [
             'content' => trim($rendered),
@@ -366,10 +368,9 @@ class GuidelineComposer
 
         // The path is not a custom guideline, check if the user has an override for this
         $basePath = realpath(__DIR__.'/../../');
-        $relativePath = Str::of($path)
+        $relativePath = (string) Str::of($path)
             ->replace([$basePath, '.ai'.DIRECTORY_SEPARATOR, '.ai/'], '')
-            ->ltrim('/\\')
-            ->toString();
+            ->ltrim('/\\');
 
         $customPath = $this->prependUserGuidelinePath($relativePath);
 

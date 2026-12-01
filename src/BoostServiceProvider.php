@@ -126,15 +126,17 @@ class BoostServiceProvider extends ServiceProvider
              *      userAgent:string
              *  } $log */
             foreach ($logs as $log) {
+                $level = match ($log['type']) {
+                    'warn' => 'warning',
+                    'log', 'table' => 'debug',
+                    'window_error', 'uncaught_error', 'unhandled_rejection' => 'error',
+                    default => $log['type']
+                };
+
                 $logger->write(
-                    level: match ($log['type']) {
-                        'warn' => 'warning',
-                        'log', 'table' => 'debug',
-                        'window_error', 'uncaught_error', 'unhandled_rejection' => 'error',
-                        default => $log['type']
-                    },
-                    message: self::buildLogMessageFromData($log['data']),
-                    context: [
+                    $level,
+                    self::buildLogMessageFromData($log['data']),
+                    [
                         'url' => $log['url'],
                         'user_agent' => $log['userAgent'] ?: null,
                         'timestamp' => $log['timestamp'] ?: now()->toIso8601String(),

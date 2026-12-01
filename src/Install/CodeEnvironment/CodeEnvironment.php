@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Laravel\Boost\Install\CodeEnvironment;
 
-use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Laravel\Boost\BoostManager;
 use Laravel\Boost\Contracts\Agent;
 use Laravel\Boost\Contracts\McpClient;
@@ -12,6 +12,7 @@ use Laravel\Boost\Install\Detection\DetectionStrategyFactory;
 use Laravel\Boost\Install\Enums\McpInstallationStrategy;
 use Laravel\Boost\Install\Enums\Platform;
 use Laravel\Boost\Install\Mcp\FileWriter;
+use Symfony\Component\Process\Process;
 
 abstract class CodeEnvironment
 {
@@ -207,12 +208,14 @@ abstract class CodeEnvironment
             trim($envString),
         ], $shellCommand);
 
-        $result = Process::run($command);
-        if ($result->successful()) {
+        $process = Process::fromShellCommandline($command);
+        $process->run();
+
+        if ($process->isSuccessful()) {
             return true;
         }
 
-        return str_contains($result->errorOutput(), 'already exists');
+        return str_contains($process->getErrorOutput(), 'already exists');
     }
 
     /**
@@ -254,7 +257,7 @@ abstract class CodeEnvironment
             ];
         }
 
-        $parts = str($command)->explode(' ');
+        $parts = Str::of($command)->explode(' ');
 
         return [
             'command' => $parts->first(),

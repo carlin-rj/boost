@@ -6,7 +6,6 @@ namespace Laravel\Boost\Console;
 
 use Exception;
 use Illuminate\Console\Command;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -21,20 +20,12 @@ use Laravel\Boost\Install\GuidelineWriter;
 use Laravel\Boost\Install\Herd;
 use Laravel\Boost\Install\Sail;
 use Laravel\Boost\Support\Config;
-use Laravel\Prompts\Concerns\Colors;
-use Laravel\Prompts\Terminal;
+use Laravel\Boost\Support\ConsolePrompts;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\Process;
 
-use function Laravel\Prompts\confirm;
-use function Laravel\Prompts\intro;
-use function Laravel\Prompts\multiselect;
-use function Laravel\Prompts\note;
-
 class InstallCommand extends Command
 {
-    use Colors;
-
     protected $signature = 'boost:install {--ignore-guidelines : Skip installing AI guidelines} {--ignore-mcp : Skip installing MCP server configuration}';
 
     private CodeEnvironmentsDetector $codeEnvironmentsDetector;
@@ -43,7 +34,7 @@ class InstallCommand extends Command
 
     private Sail $sail;
 
-    private Terminal $terminal;
+    private int $terminalCols = 80;
 
     /** @var Collection<int, Agent> */
     private Collection $selectedTargetAgents;
@@ -85,7 +76,6 @@ class InstallCommand extends Command
         CodeEnvironmentsDetector $codeEnvironmentsDetector,
         Herd $herd,
         Sail $sail,
-        Terminal $terminal,
     ): int {
         $this->installGuidelines = ! $this->option('ignore-guidelines');
         $this->installMcpConfig = ! $this->option('ignore-mcp');
@@ -96,7 +86,7 @@ class InstallCommand extends Command
             return self::FAILURE;
         }
 
-        $this->bootstrap($codeEnvironmentsDetector, $herd, $sail, $terminal);
+        $this->bootstrap($codeEnvironmentsDetector, $herd, $sail);
         $this->displayBoostHeader();
         $this->discoverEnvironment();
         $this->collectInstallationPreferences();
@@ -106,29 +96,27 @@ class InstallCommand extends Command
         return self::SUCCESS;
     }
 
-    protected function bootstrap(CodeEnvironmentsDetector $codeEnvironmentsDetector, Herd $herd, Sail $sail, Terminal $terminal): void
+    protected function bootstrap(CodeEnvironmentsDetector $codeEnvironmentsDetector, Herd $herd, Sail $sail): void
     {
         $this->codeEnvironmentsDetector = $codeEnvironmentsDetector;
         $this->herd = $herd;
         $this->sail = $sail;
-        $this->terminal = $terminal;
+        $this->terminalCols = ConsolePrompts::terminalCols();
 
-        $this->terminal->initDimensions();
-
-        $this->greenTick = $this->green('✓');
-        $this->redCross = $this->red('✗');
+        $this->greenTick = ConsolePrompts::green('✓');
+        $this->redCross = ConsolePrompts::red('✗');
 
         $this->selectedTargetAgents = collect();
         $this->selectedTargetMcpClient = collect();
 
-        $this->projectName = config('app.name');
+        $this->projectName = (string) config('app.name', 'Laravel');
     }
 
     protected function displayBoostHeader(): void
     {
-        note($this->boostLogo());
-        intro('✦ Laravel Boost :: Install :: We Must Ship ✦');
-        note("Let's give {$this->bgYellow($this->black($this->bold($this->projectName)))} a Boost");
+        ConsolePrompts::note($this, $this->boostLogo());
+        ConsolePrompts::intro($this, '✦ Laravel Boost :: Install :: We Must Ship ✦');
+        ConsolePrompts::note($this, "Let's give ".ConsolePrompts::bgYellow(ConsolePrompts::black(ConsolePrompts::bold($this->projectName))).' a Boost');
     }
 
     protected function boostLogo(): string
@@ -216,11 +204,11 @@ class InstallCommand extends Command
         $link = $this->hyperlink($label, 'https://boost.laravel.com/installed/?d='.$installData);
 
         $text = 'Enjoy the boost 🚀 Next steps: ';
-        $paddingLength = (int) (floor(($this->terminal->cols() - mb_strlen($text.$label)) / 2)) - 2;
+        $paddingLength = (int) (floor(($this->terminalCols - mb_strlen($text.$label)) / 2)) - 2;
 
         $this->output->write([
             "\033[42m\033[2K".str_repeat(' ', max(0, $paddingLength)),
-            $this->black($this->bold($text.$link)).$this->reset(PHP_EOL).$this->reset(PHP_EOL),
+            ConsolePrompts::black(ConsolePrompts::bold($text.$link)).ConsolePrompts::reset(PHP_EOL).ConsolePrompts::reset(PHP_EOL),
         ]);
     }
 
@@ -282,7 +270,10 @@ class InstallCommand extends Command
 
     protected function shouldConfigureSail(): bool
     {
-        return confirm(
+        return ConsolePrompts::confirm(
+            $this,
+            $this->input,
+            $this->output,
             label: 'Laravel Sail detected. Configure Boost MCP to use Sail?',
             default: $this->config->getSail(),
             hint: 'This will configure the MCP server to run through Sail. Note: Sail must be running to use Boost MCP',
@@ -291,7 +282,10 @@ class InstallCommand extends Command
 
     protected function shouldConfigureHerdMcp(): bool
     {
-        return confirm(
+        return ConsolePrompts::confirm(
+            $this,
+            $this->input,
+            $this->output,
             label: 'Would you like to install Herd MCP alongside Boost MCP?',
             default: $this->config->getHerdMcp(),
             hint: 'The Herd MCP provides additional tools like browser logs, which can help AI understand issues better',
@@ -314,9 +308,11 @@ class InstallCommand extends Command
             return collect();
         }
 
-        return collect(multiselect(
+        return collect(ConsolePrompts::multiselect(
+            $this,
+            $this->input,
+            $this->output,
             label: 'Which third-party AI guidelines do you want to install?',
-            // @phpstan-ignore-next-line
             options: $options->mapWithKeys(function (array $guideline, string $name): array {
                 $humanName = str_replace('/core', '', $name);
 
@@ -422,19 +418,24 @@ class InstallCommand extends Command
             }
         }
 
-        $selectedCodeEnvironments = collect(multiselect(
+        $detectedNames = array_map(function ($className) use ($availableEnvironments, $config) {
+            $env = $availableEnvironments->first(fn ($env): bool => $env->name() === $className);
+            $displayMethod = $config['displayMethod'];
+
+            return $env->{$displayMethod}();
+        }, $detectedDefaults);
+
+        $selectedCodeEnvironments = collect(ConsolePrompts::multiselect(
+            $this,
+            $this->input,
+            $this->output,
             label: $label,
             options: $options->toArray(),
             default: $defaults === [] ? $detectedDefaults : $defaults,
             scroll: $options->count(),
             required: $config['required'],
-            hint: $defaults === [] || $detectedDefaults === [] ? '' : sprintf('Auto-detected %s for you',
-                Arr::join(array_map(function ($className) use ($availableEnvironments, $config) {
-                    $env = $availableEnvironments->first(fn ($env): bool => $env->name() === $className);
-                    $displayMethod = $config['displayMethod'];
-
-                    return $env->{$displayMethod}();
-                }, $detectedDefaults), ', ', ' & ')
+            hint: $defaults === [] || $detectedNames === [] ? '' : sprintf('Auto-detected %s for you',
+                $this->joinHumanList($detectedNames)
             )
         ))->sort();
 
@@ -470,7 +471,7 @@ class InstallCommand extends Command
                 ->values()
                 ->sort()
                 ->toArray(),
-            $this->terminal->cols()
+            $this->terminalCols
         );
         $this->newLine();
         usleep(750000);
@@ -666,6 +667,27 @@ class InstallCommand extends Command
 
         /** @phpstan-ignore-next-line  */
         return $actuallyUsing && is_dir(base_path('lang'));
+    }
+
+    /**
+     * @param  array<int, string>  $items
+     */
+    private function joinHumanList(array $items): string
+    {
+        $items = array_values($items);
+        $count = count($items);
+
+        if ($count === 0) {
+            return '';
+        }
+
+        if ($count === 1) {
+            return $items[0];
+        }
+
+        $last = array_pop($items);
+
+        return implode(', ', $items).' & '.$last;
     }
 
     /**

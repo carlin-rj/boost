@@ -1,39 +1,62 @@
 {
-    "name": "laravel/boost",
-    "description": "Laravel Boost accelerates AI-assisted development by providing the essential context and structure that AI needs to generate high-quality, Laravel-specific code.",
+    "name": "carlin/laravel-boost",
+    "description": "Laravel Boost legacy fork supporting Laravel 8, 9, and 10 (PHP 8.1+). Accelerates AI-assisted development by providing the essential context and structure that AI needs to generate high-quality, Laravel-specific code.",
     "keywords": [
         "dev",
         "laravel",
-        "ai"
+        "ai",
+        "mcp",
+        "legacy"
     ],
-    "homepage": "https://github.com/laravel/boost",
+    "homepage": "https://github.com/carlin-rj/boost",
     "license": "MIT",
     "support": {
-        "issues": "https://github.com/laravel/boost/issues",
-        "source": "https://github.com/laravel/boost"
+        "issues": "https://github.com/carlin-rj/boost/issues",
+        "source": "https://github.com/carlin-rj/boost"
     },
     "require": {
         "php": "^8.1",
-        "guzzlehttp/guzzle": "^7.9",
-        "illuminate/console": "^10.49.0|^11.45.3|^12.41.1",
-        "illuminate/contracts": "^10.49.0|^11.45.3|^12.41.1",
-        "illuminate/routing": "^10.49.0|^11.45.3|^12.41.1",
-        "illuminate/support": "^10.49.0|^11.45.3|^12.41.1",
-        "laravel/mcp": "^0.5.1",
-        "laravel/prompts": "0.1.25|^0.3.6",
-        "laravel/roster": "^0.2.9"
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "guzzlehttp/guzzle": "^7.0.1",
+        "illuminate/console": "^8.0|^9.0|^10.0",
+        "illuminate/container": "^8.0|^9.0|^10.0",
+        "illuminate/contracts": "^8.0|^9.0|^10.0",
+        "illuminate/http": "^8.0|^9.0|^10.0",
+        "illuminate/routing": "^8.0|^9.0|^10.0",
+        "illuminate/support": "^8.0|^9.0|^10.0",
+        "illuminate/validation": "^8.0|^9.0|^10.0",
+        "symfony/console": "^5.4|^6.0|^7.0",
+        "symfony/finder": "^5.4|^6.0|^7.0",
+        "symfony/process": "^5.4|^6.0|^7.0",
+        "symfony/yaml": "^5.4|^6.0|^7.0"
+    },
+    "replace": {
+        "illuminate/json-schema": "12.41.1",
+        "laravel/mcp": "0.5.1",
+        "laravel/roster": "0.2.9"
+    },
+    "suggest": {
+        "laravel/prompts": "Optional richer interactive CLI prompts on Laravel 10+"
     },
     "require-dev": {
         "laravel/pint": "^1.20.0",
         "mockery/mockery": "^1.6.12",
-        "orchestra/testbench": "^8.36.0|^9.15.0|^10.6",
-        "pestphp/pest": "^2.36.0|^3.8.4|^4.1.5",
+        "orchestra/testbench": "^6.24|^7.0|^8.0",
+        "pestphp/pest": "^1.22|^2.0|^3.0",
         "phpstan/phpstan": "^2.1.27",
         "rector/rector": "^2.1"
     },
     "autoload": {
+        "files": [
+            "compat/bootstrap.php"
+        ],
         "psr-4": {
-            "Laravel\\Boost\\": "src/"
+            "Laravel\\Boost\\": "src/",
+            "Laravel\\Mcp\\": "compat/laravel-mcp/src/",
+            "Laravel\\Mcp\\Server\\": "compat/laravel-mcp/src/Server/",
+            "Laravel\\Roster\\": "compat/laravel-roster/src/",
+            "Illuminate\\JsonSchema\\": "compat/json-schema/src/"
         }
     },
     "autoload-dev": {
@@ -43,12 +66,17 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "1.x-dev"
+            "dev-legacy-8-10": "1.x-dev"
         },
         "laravel": {
             "providers": [
+                "Laravel\\Mcp\\Server\\McpServiceProvider",
+                "Laravel\\Roster\\RosterServiceProvider",
                 "Laravel\\Boost\\BoostServiceProvider"
-            ]
+            ],
+            "aliases": {
+                "Mcp": "Laravel\\Mcp\\Facades\\Mcp"
+            }
         }
     },
     "scripts": {

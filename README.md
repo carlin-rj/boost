@@ -4,30 +4,36 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/laravel/boost/actions"><img src="https://github.com/laravel/boost/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/boost"><img src="https://img.shields.io/packagist/dt/laravel/boost?v=1" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/boost"><img src="https://img.shields.io/packagist/v/laravel/boost?v=1" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/boost"><img src="https://img.shields.io/packagist/l/laravel/boost?v=1" alt="License"></a>
+<a href="https://packagist.org/packages/carlin/laravel-boost"><img src="https://img.shields.io/packagist/dt/carlin/laravel-boost?v=1" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/carlin/laravel-boost"><img src="https://img.shields.io/packagist/v/carlin/laravel-boost?v=1" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/carlin/laravel-boost"><img src="https://img.shields.io/packagist/l/carlin/laravel-boost?v=1" alt="License"></a>
 </p>
 
 ## Introduction
+
+**`carlin/laravel-boost`** is a community legacy fork of [laravel/boost](https://github.com/laravel/boost) (`1.x` branch) adapted to support **Laravel 8 (8.83+), Laravel 9, and Laravel 10** on **PHP 8.1+**.
 
 Laravel Boost accelerates AI-assisted development by providing the essential context and structure that AI needs to generate high-quality, Laravel-specific code.
 
 At its foundation, Laravel Boost is an MCP server equipped with over 15 specialized tools designed to streamline AI-assisted coding workflows. The package includes composable AI guidelines specifically crafted for Laravel ecosystem packages, ensuring consistent and framework-appropriate code generation.
 
-Boost also features a powerful Documentation API that combines a built-in MCP tool with an extensive knowledge base containing over 17,000 pieces of Laravel-specific information, all enhanced by semantic search capabilities using embeddings for precise, context-aware results.
+> [!NOTE]
+> Upstream `laravel/boost` requires Laravel 10.49+ / 11+ / 12+. This fork bundles self-contained compatibility layers (`laravel/mcp` v0.5.1, `laravel/roster` v0.2.9, `illuminate/json-schema` v12.41.1, and `JsonSchema` contract fallback) under `compat/` alongside pure-SQL schema introspection and Symfony console/process fallbacks so older Laravel 8–10 projects can install and run Boost with a single `composer require`.
 
-> [!IMPORTANT]
-> Laravel Boost is currently in beta and receives frequent updates as we refine features and expand capabilities.
+## Requirements
+
+- **PHP**: `^8.1`
+- **Laravel**: `^8.83 | ^9.0 | ^10.0`
 
 ## Installation
 
-Laravel Boost can be installed via Composer:
+Install via Composer as a dev dependency:
 
 ```bash
-composer require laravel/boost -w --dev
+composer require carlin/laravel-boost -w --dev
 ```
+
+*(If installing directly from GitHub before Packagist indexing, add a `vcs` repository pointing to `https://github.com/carlin-rj/boost` and require `carlin/laravel-boost:dev-legacy-8-10`.)*
 
 Next, install the MCP server and coding guidelines:
 
@@ -106,7 +112,7 @@ Laravel Boost includes AI guidelines for the following packages and frameworks. 
 | Package | Versions Supported     |
 |---------|------------------------|
 | Core & Boost | core                   |
-| Laravel Framework | core, 10.x, 11.x, 12.x |
+| Laravel Framework | core, 8.x, 9.x, 10.x, 11.x, 12.x |
 | Livewire | core, 2.x, 3.x, 4.x    |
 | Flux UI | core, free, pro        |
 | Herd | core                   |
@@ -265,6 +271,13 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 Please review [our security policy](https://github.com/laravel/boost/security/policy) on how to report security vulnerabilities.
 
-## License
+## License & Attribution
 
-Laravel Boost is open-sourced software licensed under the [MIT license](LICENSE.md).
+This package is open-sourced software licensed under the [MIT license](LICENSE.md).
+
+- Forked from [laravel/boost](https://github.com/laravel/boost) (`1.x` branch) by Laravel LLC (MIT).
+- Bundles compatibility layers under `compat/` derived from MIT-licensed Laravel packages:
+  - [laravel/mcp](https://github.com/laravel/mcp) (`v0.5.1`)
+  - [laravel/roster](https://github.com/laravel/roster) (`v0.2.9`)
+  - [illuminate/json-schema](https://github.com/illuminate/json-schema) (`v12.41.1`)
+  - [illuminate/contracts](https://github.com/illuminate/contracts) (`v12.41.1` `JsonSchema` contract)

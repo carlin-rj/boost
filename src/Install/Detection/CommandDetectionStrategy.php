@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Laravel\Boost\Install\Detection;
 
-use Illuminate\Support\Facades\Process;
 use Laravel\Boost\Install\Contracts\DetectionStrategy;
 use Laravel\Boost\Install\Enums\Platform;
+use Symfony\Component\Process\Process;
 
 class CommandDetectionStrategy implements DetectionStrategy
 {
@@ -16,6 +16,9 @@ class CommandDetectionStrategy implements DetectionStrategy
             return false;
         }
 
-        return Process::run($config['command'])->successful();
+        $process = Process::fromShellCommandline((string) $config['command']);
+        $process->run();
+
+        return $process->isSuccessful();
     }
 }
