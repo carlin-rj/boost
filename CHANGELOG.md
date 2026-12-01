@@ -1,6 +1,34 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/boost/compare/v1.8.13...1.x)
+## [Unreleased](https://github.com/carlin-rj/boost/compare/v1.9.0...legacy-8-10)
+
+## [v1.9.0](https://github.com/carlin-rj/boost/compare/v1.8.13...v1.9.0) - 2026-12-01
+
+### What's Changed
+
+Forked from `laravel/boost` `1.x` (`v1.8.13`) as **`carlin/laravel-boost`** to maintain full support for **Laravel 8 (8.83+), Laravel 9, and Laravel 10** on **PHP `^8.1`**.
+
+#### Package & Bundled Compatibility Layers (`compat/`)
+* Changed Composer package name to `carlin/laravel-boost` with constraints `php: ^8.1`, `illuminate/*: ^8.0|^9.0|^10.0`, and `symfony/*: ^5.4|^6.0|^7.0`.
+* Bundled MIT-licensed compatibility layers under `compat/` (declared via Composer `replace` so only a single package install is required):
+  * `laravel/mcp` (`v0.5.1`)
+  * `laravel/roster` (`v0.2.9`)
+  * `illuminate/json-schema` (`v12.41.1`)
+* Added conditional bootstrap ([compat/bootstrap.php](compat/bootstrap.php)) to define `Illuminate\Contracts\JsonSchema\JsonSchema` on Laravel 8, 9, and 10.0–10.49 without colliding with Laravel 10.50+.
+* Added `Laravel\Mcp\Support\InteractsWithDataCompat` for `Laravel\Mcp\Request` to replace `Illuminate\Support\Traits\InteractsWithData` missing in Laravel 8 and early Laravel 9.
+
+#### Laravel 8 / 9 / 10 Framework Compatibility Fixes
+* **Database Schema Introspection (`src/Mcp/Tools/DatabaseSchema.php`)**: Added driver-aware native SQL fallbacks for `sqlite`, `mysql`/`mariadb`, and `pgsql` when `Schema::getTables()`, `getColumns()`, `getIndexes()`, or `getForeignKeys()` are unavailable (Laravel 8, 9, and early 10) — no `doctrine/dbal` required.
+* **CLI Prompts & Terminal (`src/Support/ConsolePrompts.php`, `src/Console/InstallCommand.php`)**: Added a Symfony Console fallback (`confirm`, `multiselect`, `intro`, `note`, ANSI colors, terminal width) when `laravel/prompts` is absent (Laravel 8/9) or in `--no-interaction` mode.
+* **Blade Rendering (`src/Support/BladeRenderer.php`)**: Added a `Blade::compileString` + `View::file` fallback when `Blade::render()` is unavailable (Laravel 8).
+* **Process & Helpers**: Replaced `Illuminate\Support\Facades\Process` (Laravel 10+) with `Symfony\Component\Process\Process` in `CodeEnvironment` and `CommandDetectionStrategy`; replaced `str()` with `Str::of()`, `Arr::join`/`Arr::map` with plain PHP equivalents, and Laravel 9+ `Stringable` methods (`whenEmpty()->value()`, `toString()`) with `(string)` casts.
+* **Artisan Commands & Logging**: Added explicit `$name` / `$description` properties alongside `#[AsCommand]` and guarded `$this->components` calls across Boost and bundled MCP commands; guarded `Vite::cspNonce()` in `BrowserLogger` and switched `Logger::write()` in `BoostServiceProvider` to positional arguments.
+
+#### AI Guidelines & Documentation
+* Added version-specific AI guidelines for **Laravel 8** (`.ai/laravel/8/core.blade.php`) and **Laravel 9** (`.ai/laravel/9/core.blade.php`).
+* Updated `README.md` with `carlin/laravel-boost` requirements, installation instructions, and upstream MIT license attribution.
+
+**Full Changelog**: https://github.com/carlin-rj/boost/compare/v1.8.13...v1.9.0
 
 ## [v1.8.13](https://github.com/laravel/boost/compare/v1.8.12...v1.8.13) - 2026-03-27
 
